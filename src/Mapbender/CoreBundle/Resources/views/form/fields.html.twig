@@ -188,7 +188,8 @@
             {{ form_widget(form) }}
         </div>
     {%- else -%}
-    <div class="mb-3{% if (not compound or force_error|default(false)) and not valid %} has-error{% endif %}">
+        {%- set row_class = row_class|default(row_attr.class|default('mb-3')) -%}
+    <div class="{{ row_class }}{% if (not compound or force_error|default(false)) and not valid %} has-error{% endif %}">
         {# create a horizontal form for "Vendor Specific Param" and "Dimension-Handler" #}
         {%- if form.parent and ('vendor_specific' in form.parent.vars.block_prefixes or 'dimension_inst' in form.parent.vars.block_prefixes) -%}
             <div class="row">

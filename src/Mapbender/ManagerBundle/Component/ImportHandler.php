@@ -3,6 +3,7 @@
 namespace Mapbender\ManagerBundle\Component;
 
 use Doctrine\Common\Collections\ArrayCollection;
+use Mapbender\Mapbender3DBundle\Entity\ThreeDTilesVariant;
 use Mapbender\WmsBundle\Component\LegendUrl;
 use Mapbender\WmsBundle\Component\OnlineResource;
 use Doctrine\ORM\EntityManagerInterface;
@@ -400,6 +401,7 @@ class ImportHandler extends ExchangeHandler
     protected function handleClass(ImportState $state, AbstractObjectHelper $classInfo, array $data): object
     {
         $className = $classInfo->getClassName();
+        if ($className === 'Mapbender\Mapbender3DBundle\Entity\ThreeDTilesVariant') return ThreeDTilesVariant::POINT_CLOUD;
         $object = new $className();
         foreach ($classInfo->getSetters(array_keys($data)) as $propertyName => $setter) {
             if ($data[$propertyName] !== null) {
