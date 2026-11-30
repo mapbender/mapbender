@@ -33,7 +33,7 @@ class ExampleMenuItemProvider implements LayerTreeMenuItemProvider
         return '@AcmeExampleBundle/Resources/public/js/layertree-menu-example.js';
     }
 
-    public function getScssAssets(): array
+    public function getCssAssets(): array
     {
         return [
             '@AcmeExampleBundle/Resources/public/sass/layertree-menu-example.scss',
