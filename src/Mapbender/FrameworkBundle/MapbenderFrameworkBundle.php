@@ -11,6 +11,7 @@ use Mapbender\FrameworkBundle\DependencyInjection\Compiler\RegisterDataSourcesPa
 use Mapbender\FrameworkBundle\DependencyInjection\Compiler\RegisterElementServicesPass;
 use Mapbender\FrameworkBundle\DependencyInjection\Compiler\RegisterGlobalPermissionDomainsPass;
 use Mapbender\FrameworkBundle\DependencyInjection\Compiler\RegisterIconPackagesPass;
+use Mapbender\FrameworkBundle\DependencyInjection\Compiler\RegisterLayerTreeMenuItemProvidersPass;
 use Mapbender\FrameworkBundle\DependencyInjection\Compiler\RegisterPermissionDomainsPass;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
@@ -42,6 +43,11 @@ class MapbenderFrameworkBundle extends Bundle
         // Forward available icon packages to icon index
         /** @see \Mapbender\FrameworkBundle\Component\IconIndex */
         $container->addCompilerPass(new RegisterIconPackagesPass('mapbender.icon_index'));
+
+        /** @see \Mapbender\CoreBundle\Element\Type\LayerTreeMenuType */
+        $container->addCompilerPass(new RegisterLayerTreeMenuItemProvidersPass('mapbender.form_type.layertree_menu'));
+        /** @see \Mapbender\CoreBundle\Element\Layertree */
+        $container->addCompilerPass(new RegisterLayerTreeMenuItemProvidersPass('mapbender.element.Layertree'));
 
         /** @see \FOM\UserBundle\Security\Permission\PermissionManager */
         $container->addCompilerPass(new RegisterPermissionDomainsPass('fom.security.permission_manager'));

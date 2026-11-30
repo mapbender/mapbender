@@ -614,6 +614,14 @@
                 case 'zoomtolayer':
                     return $actionElement.on('click', this._zoomToLayer.bind(this));
             }
+
+            $(document).trigger('mb.layertree.menuaction.init', {
+                $menu: $menu,
+                action: action,
+                $actionElement: $actionElement,
+                $layerNode: $layerNode,
+                layer: layer,
+            });
         }
         /**
          * Creates a reusable resize handler for sliders (opacity/dimension)

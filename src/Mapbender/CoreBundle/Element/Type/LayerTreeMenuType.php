@@ -4,12 +4,20 @@
 namespace Mapbender\CoreBundle\Element\Type;
 
 
+use Mapbender\Component\LayerTreeMenuItemProvider;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class LayerTreeMenuType extends AbstractType
 {
+    /**
+     * @param LayerTreeMenuItemProvider[] $menuItemProviders
+     */
+    public function __construct(protected array $menuItemProviders = [])
+    {
+    }
+
     /**
      * @inheritdoc
      */
@@ -35,7 +43,7 @@ class LayerTreeMenuType extends AbstractType
      */
     public function getChoices(): array
     {
-        return [
+        $choices = [
             'mb.core.layertree.admin.layerremove' => 'layerremove',
             'mb.core.layertree.admin.opacity' => 'opacity',
             'mb.core.layertree.admin.zoomtolayer' => 'zoomtolayer',
@@ -43,5 +51,9 @@ class LayerTreeMenuType extends AbstractType
             'mb.core.layertree.admin.dimension' => 'dimension',
             'mb.core.layertree.admin.select_style' => 'select_style',
         ];
+        foreach ($this->menuItemProviders as $provider) {
+            $choices += $provider->getMenuItems();
+        }
+        return $choices;
     }
 }

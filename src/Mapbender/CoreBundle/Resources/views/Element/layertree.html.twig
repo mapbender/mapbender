@@ -94,6 +94,9 @@
                   {% block layertree_menu_custom_textend %}
                   {% endblock %}
                 </div>
+                {% for menu_template in menu_templates %}
+                    {% include menu_template %}
+                {% endfor %}
                 {% block layertree_menu_custom %}
                 {% endblock %}
                 </div>
