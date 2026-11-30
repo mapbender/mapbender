@@ -3,7 +3,6 @@
 namespace Mapbender\ManagerBundle\Component;
 
 use Doctrine\Common\Collections\ArrayCollection;
-use Mapbender\Mapbender3DBundle\Entity\ThreeDTilesVariant;
 use Mapbender\WmsBundle\Component\LegendUrl;
 use Mapbender\WmsBundle\Component\OnlineResource;
 use Doctrine\ORM\EntityManagerInterface;
@@ -401,7 +400,16 @@ class ImportHandler extends ExchangeHandler
     protected function handleClass(ImportState $state, AbstractObjectHelper $classInfo, array $data): object
     {
         $className = $classInfo->getClassName();
-        if ($className === 'Mapbender\Mapbender3DBundle\Entity\ThreeDTilesVariant') return ThreeDTilesVariant::POINT_CLOUD;
+        if ($classInfo->isEnum()) {
+            if (empty($data[static::KEY_ENUM_CASE]) || !is_string($data[static::KEY_ENUM_CASE])) {
+                throw new ImportException("Missing enum case for {$className}");
+            }
+            try {
+                return $classInfo->getEnumCase($data[static::KEY_ENUM_CASE]);
+            } catch (\LogicException $e) {
+                throw new ImportException($e->getMessage(), 0, $e);
+            }
+        }
         $object = new $className();
         foreach ($classInfo->getSetters(array_keys($data)) as $propertyName => $setter) {
             if ($data[$propertyName] !== null) {

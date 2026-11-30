@@ -16,6 +16,8 @@ abstract class AbstractObjectHelper
     protected $getters = [];
     /** @var string[] */
     protected $propertyNames = [];
+    /** @var bool */
+    protected $isEnum = false;
 
     /**
       * @param string $className
@@ -42,6 +44,29 @@ abstract class AbstractObjectHelper
              }
          }
          $this->className = $className;
+         $this->isEnum = $rfl->isEnum();
+     }
+
+     public function isEnum(): bool
+     {
+         return $this->isEnum;
+     }
+
+     /**
+      * @param string $caseName
+      * @return \UnitEnum
+      * @throws \LogicException if the class is not an enum or the case does not exist
+      */
+     public function getEnumCase(string $caseName): \UnitEnum
+     {
+         if (!$this->isEnum) {
+             throw new \LogicException("Class {$this->className} is not an enum");
+         }
+         $rfl = new \ReflectionEnum($this->className);
+         if (!$rfl->hasCase($caseName)) {
+             throw new \LogicException("Enum {$this->className} has no case {$caseName}");
+         }
+         return $rfl->getCase($caseName)->getValue();
      }
 
      /**
