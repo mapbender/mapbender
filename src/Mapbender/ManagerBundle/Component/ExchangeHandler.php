@@ -16,6 +16,7 @@ use Doctrine\ORM\EntityManagerInterface;
 abstract class ExchangeHandler
 {
     const KEY_CLASS         = '__class__';
+    const KEY_ENUM_CASE     = '__case__';
 
     protected $entityClassBlacklist = [
         Keyword::class,

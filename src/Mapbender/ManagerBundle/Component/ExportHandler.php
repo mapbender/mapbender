@@ -206,6 +206,11 @@ class ExportHandler extends ExchangeHandler
      */
     public function normalizeObject(AbstractObjectHelper $classInfo, $object)
     {
+        if ($object instanceof \UnitEnum) {
+            return $this->createInstanceIdent($object, [
+                self::KEY_ENUM_CASE => $object->name,
+            ]);
+        }
         $values = $classInfo->extractProperties($object, null);
         foreach ($values as $key => $value) {
             // also handle nested non-Entity objects
