@@ -117,9 +117,20 @@
                 const [url, fiPromise] = source.loadFeatureInfo(this.mbMap.getModel(), x, y, options, this.$element.attr('id'));
                 fiPromise.then((result) => {
                     if (result) {
+                        let hasEmptyBody = false;
+                        try {
+                            hasEmptyBody = /<body>(?:\n?<\/body>|\n<div class="sf-toolbar )/.test(result[0].srcdoc);
+                        } catch (e) {
+                            hasEmptyBody = false;
+                        }
+
+                        if (!hasEmptyBody && result.length) {
                         this.showingSources.push(source);
                         this.showResponseContent_(source, result);
                         this.activateOnResult();
+                        } else {
+                            this._removeContent(source);
+                        }
                     } else {
                         this._removeContent(source);
                     }
