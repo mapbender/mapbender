@@ -101,6 +101,12 @@
             <argument type="service" id="translator" />
         </service>
 
+        <service id="mapbender.form_type.layertree_menu" class="Mapbender\CoreBundle\Element\Type\LayerTreeMenuType">
+            <tag name="form.type" />
+            <!-- initialized by compiler pass -->
+            <argument type="collection" />
+        </service>
+
         <service id="mapbender.form_type.simplesearch_admin" class="Mapbender\CoreBundle\Element\Type\SimpleSearchAdminType">
             <tag name="form.type" />
             <argument type="service" id="translator" />

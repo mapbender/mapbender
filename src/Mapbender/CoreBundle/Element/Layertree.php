@@ -7,11 +7,18 @@ use Mapbender\CoreBundle\Entity\Layerset;
 use Mapbender\Component\Element\AbstractElementService;
 use Mapbender\Component\Element\ImportAwareInterface;
 use Mapbender\Component\Element\TemplateView;
+use Mapbender\Component\LayerTreeMenuItemProvider;
 use Mapbender\CoreBundle\Entity\Element;
 use Mapbender\ManagerBundle\Component\Mapper;
 
 class Layertree extends AbstractElementService implements ImportAwareInterface
 {
+    /**
+     * @param LayerTreeMenuItemProvider[] $menuItemProviders
+     */
+    public function __construct(protected array $menuItemProviders = [])
+    {
+    }
 
     /**
      * @inheritdoc
@@ -67,6 +74,13 @@ class Layertree extends AbstractElementService implements ImportAwareInterface
                 'mb.demoapps.*',
             ],
         ];
+        foreach ($this->menuItemProviders as $provider) {
+            $javascriptAsset = $provider->getJavascriptAsset();
+            if ($javascriptAsset) {
+                $assets['js'][] = $javascriptAsset;
+            }
+            $assets['css'] = array_merge($assets['css'], $provider->getCssAssets());
+        }
         return $assets;
     }
 
@@ -97,6 +111,11 @@ class Layertree extends AbstractElementService implements ImportAwareInterface
             'menu' => $element->getConfiguration()['menu'],
             'showFilter' => $element->getConfiguration()['showFilter'],
         ];
+        $view->variables['menu_templates'] = [];
+        foreach ($this->menuItemProviders as $provider) {
+            $twigTemplate = $provider->getTwigTemplate();
+            if ($twigTemplate) $view->variables['menu_templates'][] = $twigTemplate;
+        }
         return $view;
     }
 

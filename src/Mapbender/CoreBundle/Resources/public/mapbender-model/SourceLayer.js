@@ -59,6 +59,13 @@
             return this.options.id;
         }
 
+        /**
+         * @returns {Mapbender.Source}
+         */
+        getSource() {
+            return this.source;
+        }
+
         getName() {
             return this.options.name;
         }
@@ -212,7 +219,7 @@
          * @returns {string[]}
          */
         getSupportedMenuOptions() {
-            const supported = ['layerremove'];
+            const supported = Mapbender.SourceLayer.defaultMenuOptions.slice();
             if (this.options.metadataUrl && !((this.options.id + '').startsWith('wmsloader'))) {
                 supported.push('metadata');
             }
@@ -233,5 +240,6 @@
         }
     }
 
+    Mapbender.SourceLayer.defaultMenuOptions = ['layerremove'];
     Mapbender.SourceLayer.typeMap = {};
 }());

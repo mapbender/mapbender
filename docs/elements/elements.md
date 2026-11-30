@@ -5,6 +5,7 @@
 Elements are the building blocks of every application. Each element provides some functionality and can interact with other elements. The map element is probably the element you face most of the time as it provides all map viewing capabilities. 
 
 This documentation page describes element functionality in detail. For a quick start guide to override an existing element, refer to [this guide](./overriding.md)
+For information on registering custom Layertree menu options, see [Extending the Layertree menu](./layertree-menu.md).
 
 Each element consists of four parts itself:
 
