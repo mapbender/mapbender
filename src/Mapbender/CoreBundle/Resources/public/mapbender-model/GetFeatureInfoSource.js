@@ -60,9 +60,12 @@
         }
 
         getPointFeatureInfoUrl (mapModel, x, y, maxCount) {
-            const layerNames = this.getFeatureInfoLayers().map(function(layer) {
-                return layer.options.name;
-            });
+            const layerNames = this.getFeatureInfoLayers()
+                .slice()
+                .reverse()
+                .map(function (layer) {
+                    return layer.options.name;
+                });
             const engine = Mapbender.mapEngine;
             const olLayer = this.getNativeLayer(0);
             if (!(layerNames.length && olLayer && engine.getLayerVisibility(olLayer))) {
