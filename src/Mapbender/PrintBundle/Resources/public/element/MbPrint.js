@@ -44,6 +44,11 @@
                     self._resetSelectionFeature();
                 }
             });
+            $('select[name="quality"]', this.$form).on('change', function() {
+                if (self.selectionActive) {
+                    self._notifySettingsChanged();
+                }
+            });
             $('input[name="rotation"]', this.$form).on('keyup', function() {
                 self.inputRotation_ = parseInt($(this).val()) || 0;
                 if (self.selectionActive && self.feature) {
@@ -134,6 +139,10 @@
                 this._setScale();
                 this._resetSelectionFeature();
                 $('input[type="submit"]', this.$form).removeClass('hidden');
+                this.$element.trigger(
+                    'mapbender.print.activateSelection',
+                    this._getPrintPreviewSettings()
+                );
             });
         }
 
@@ -148,6 +157,7 @@
             this._clearFeature(this.feature);
             this.selectionFeatures_ = [];
             $('input[type="submit"]', this.$form).addClass('hidden');
+            this.$element.trigger('mapbender.print.deactivateSelection');
         }
 
         activate() {
@@ -270,6 +280,7 @@
             this._clearFeature(previous);
             this._redrawSelectionFeatures();
             this._startDrag(this.feature);
+            this._notifySettingsChanged();
         }
 
         /**
@@ -308,6 +319,24 @@
          */
         _initializeSelectionLayer() {
             return Mapbender.vectorLayerPool.getElementLayer(this, 0).getNativeLayer();
+        }
+
+        _getPrintPreviewSettings() {
+            return {
+                template: $('select[name="template"]', this.$form).val(),
+                width: this.width,
+                height: this.height,
+                scale: this._getPrintScale(),
+                rotation: this.inputRotation_,
+                quality: this._getPrintQuality(),
+            };
+        }
+
+        _notifySettingsChanged() {
+            this.$element.trigger(
+                'mapbender.print.settingsChanged',
+                this._getPrintPreviewSettings()
+            );
         }
 
         /**
@@ -396,6 +425,10 @@
 
         _getPrintScale() {
             return parseInt($('select[name="scale_select"]', this.$form).val());
+        }
+
+        _getPrintQuality() {
+            return parseInt($('select[name="quality"]', this.$form).val());
         }
 
         /**
@@ -598,6 +631,10 @@
                             width: widthMeters,
                             height: heightMeters
                         };
+                        this.$element.trigger(
+                            'mapbender.print.templateSizeChanged',
+                            this._getPrintPreviewSettings()
+                        );
                     },
                     error: (e) => {
                         console.error('getTemplateSize request failed: - template ' + template + ' might not be available');
