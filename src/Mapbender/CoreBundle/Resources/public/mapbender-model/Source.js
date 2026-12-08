@@ -370,10 +370,10 @@
          * @param {Number[]} bounds
          * @param {Number} scale
          * @param {String} srsName
-         * @return {Array<Object>}
+         * @return {Promise<Array<Object>>}
          */
         getPrintConfigs(bounds, scale, srsName) {
-            return [];
+            return Promise.resolve([]);
         }
 
         /**

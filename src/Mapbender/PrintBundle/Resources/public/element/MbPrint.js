@@ -44,6 +44,11 @@
                     self._resetSelectionFeature();
                 }
             });
+            $('select[name="quality"]', this.$form).on('change', function() {
+                if (self.selectionActive) {
+                    self._notifySettingsChanged();
+                }
+            });
             $('input[name="rotation"]', this.$form).on('keyup', function() {
                 self.inputRotation_ = parseInt($(this).val()) || 0;
                 if (self.selectionActive && self.feature) {
@@ -77,6 +82,30 @@
             this.map.element.on('mbmapsrschanged', function() {
                 self._onSrsChanged();
             });
+            $(document).on('mapbender.print.settingsChanged', this._onPrintSettingsChanged.bind(this));
+            $(document).on('mapbender.print.requestPreviewSettings', this._onPrintPreviewSettingsRequested.bind(this));
+        }
+
+        _onPrintPreviewSettingsRequested() {
+            if (this.selectionActive) {
+                this.$element.trigger(
+                    'mapbender.print.activateSelection',
+                    this._getPrintPreviewSettings()
+                );
+            }
+        }
+
+        _onPrintSettingsChanged(event, settings) {
+            if (event.target === this.$element[0] || !this.selectionActive || !this.feature) {
+                return;
+            }
+            const center = Mapbender.mapEngine.transformCoordinate({
+                x: settings.center[0],
+                y: settings.center[1]
+            }, 'EPSG:4326', this.map.getModel().getCurrentProjectionCode());
+            this.inputRotation_ = settings.rotation;
+            $('input[name="rotation"]', this.$form).val(this.inputRotation_);
+            this._resetSelectionFeature([center.x, center.y], false);
         }
 
         getPopupOptions() {
@@ -134,6 +163,10 @@
                 this._setScale();
                 this._resetSelectionFeature();
                 $('input[type="submit"]', this.$form).removeClass('hidden');
+                this.$element.trigger(
+                    'mapbender.print.activateSelection',
+                    this._getPrintPreviewSettings()
+                );
             });
         }
 
@@ -148,6 +181,7 @@
             this._clearFeature(this.feature);
             this.selectionFeatures_ = [];
             $('input[type="submit"]', this.$form).addClass('hidden');
+            this.$element.trigger('mapbender.print.deactivateSelection');
         }
 
         activate() {
@@ -261,15 +295,18 @@
             return this._getPrintBounds(center[0], center[1], scale);
         }
 
-        _resetSelectionFeature() {
+        _resetSelectionFeature(_center = undefined, notifySettingsChanged = true) {
             this._endDrag();
             const previous = this.feature;
             const model = this.map.getModel();
-            const center = previous && model.getFeatureCenter(previous) || model.getCurrentMapCenter();
+            const center = _center || previous && model.getFeatureCenter(previous) || model.getCurrentMapCenter();
             this.feature = this._createFeature(this._getPrintScale(), center, this.inputRotation_);
             this._clearFeature(previous);
             this._redrawSelectionFeatures();
             this._startDrag(this.feature);
+            if (notifySettingsChanged) {
+                this._notifySettingsChanged();
+            }
         }
 
         /**
@@ -308,6 +345,24 @@
          */
         _initializeSelectionLayer() {
             return Mapbender.vectorLayerPool.getElementLayer(this, 0).getNativeLayer();
+        }
+
+        _getPrintPreviewSettings() {
+            return {
+                template: $('select[name="template"]', this.$form).val(),
+                width: this.width,
+                height: this.height,
+                scale: this._getPrintScale(),
+                rotation: this.inputRotation_,
+                quality: this._getPrintQuality(),
+            };
+        }
+
+        _notifySettingsChanged() {
+            this.$element.trigger(
+                'mapbender.print.settingsChanged',
+                this._getPrintPreviewSettings()
+            );
         }
 
         /**
@@ -376,6 +431,7 @@
                 let entry = this._getFeatureEntry(data.feature);
                 entry.rotationBias += entry.tempRotation;
                 entry.tempRotation = 0;
+                this._notifySettingsChanged();
             });
             // Adjust styling
             // Interaction can repeatedly call setDefaultStyle, patching once is not enough
@@ -396,6 +452,10 @@
 
         _getPrintScale() {
             return parseInt($('select[name="scale_select"]', this.$form).val());
+        }
+
+        _getPrintQuality() {
+            return parseInt($('select[name="quality"]', this.$form).val());
         }
 
         /**
@@ -598,6 +658,10 @@
                             width: widthMeters,
                             height: heightMeters
                         };
+                        this.$element.trigger(
+                            'mapbender.print.templateSizeChanged',
+                            this._getPrintPreviewSettings()
+                        );
                     },
                     error: (e) => {
                         console.error('getTemplateSize request failed: - template ' + template + ' might not be available');

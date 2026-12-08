@@ -238,6 +238,8 @@ The IDs are generated on the fly by Mapbender when the application is started. Y
 The passive way for communication is to subscribe to events of another target. You also need to know the HTML element,
 but you can now listen for the other widget to call your widget. This is done using default jQuery events.
 
+See [Element events](./events.md) for available events and their payloads.
+
 
 ## Rendering the view
 
