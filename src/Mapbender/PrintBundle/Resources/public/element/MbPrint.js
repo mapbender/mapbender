@@ -82,6 +82,30 @@
             this.map.element.on('mbmapsrschanged', function() {
                 self._onSrsChanged();
             });
+            $(document).on('mapbender.print.settingsChanged', this._onPrintSettingsChanged.bind(this));
+            $(document).on('mapbender.print.requestPreviewSettings', this._onPrintPreviewSettingsRequested.bind(this));
+        }
+
+        _onPrintPreviewSettingsRequested() {
+            if (this.selectionActive) {
+                this.$element.trigger(
+                    'mapbender.print.activateSelection',
+                    this._getPrintPreviewSettings()
+                );
+            }
+        }
+
+        _onPrintSettingsChanged(event, settings) {
+            if (event.target === this.$element[0] || !this.selectionActive || !this.feature) {
+                return;
+            }
+            const center = Mapbender.mapEngine.transformCoordinate({
+                x: settings.center[0],
+                y: settings.center[1]
+            }, 'EPSG:4326', this.map.getModel().getCurrentProjectionCode());
+            this.inputRotation_ = settings.rotation;
+            $('input[name="rotation"]', this.$form).val(this.inputRotation_);
+            this._resetSelectionFeature([center.x, center.y], false);
         }
 
         getPopupOptions() {
@@ -271,16 +295,18 @@
             return this._getPrintBounds(center[0], center[1], scale);
         }
 
-        _resetSelectionFeature() {
+        _resetSelectionFeature(_center = undefined, notifySettingsChanged = true) {
             this._endDrag();
             const previous = this.feature;
             const model = this.map.getModel();
-            const center = previous && model.getFeatureCenter(previous) || model.getCurrentMapCenter();
+            const center = _center || previous && model.getFeatureCenter(previous) || model.getCurrentMapCenter();
             this.feature = this._createFeature(this._getPrintScale(), center, this.inputRotation_);
             this._clearFeature(previous);
             this._redrawSelectionFeatures();
             this._startDrag(this.feature);
-            this._notifySettingsChanged();
+            if (notifySettingsChanged) {
+                this._notifySettingsChanged();
+            }
         }
 
         /**
@@ -405,6 +431,7 @@
                 let entry = this._getFeatureEntry(data.feature);
                 entry.rotationBias += entry.tempRotation;
                 entry.tempRotation = 0;
+                this._notifySettingsChanged();
             });
             // Adjust styling
             // Interaction can repeatedly call setDefaultStyle, patching once is not enough
