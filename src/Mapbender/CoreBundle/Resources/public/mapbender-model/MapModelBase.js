@@ -85,7 +85,7 @@ window.Mapbender.MapModelBase = (function() {
         mbMap: null,
         sourceTree: [],
         mapMaxExtent: null,
-        currentDisplayMode: "2d",
+        currentDisplayMode: "ol",
         /** Backend-configured initial projection, used for start / max extents */
         _configProj: null,
         /**
@@ -636,24 +636,29 @@ window.Mapbender.MapModelBase = (function() {
          * @param {string[]} newIdOrder
          */
         reorderSources: function(newIdOrder) {
-            var self = this, olMap = this.olMap, engine = Mapbender.mapEngine;
-            var i;
+             const olMap = this.olMap;
+             const engine = Mapbender.mapEngine;
 
             // Collect current positions used by the layers to be reordered
             // position := array index in olMap.layers
             // The collected positions will be reused / redistributed to the affected
             // layers, while all other layers stay in their current slots.
-            var layersToMove = [];
-            var currentLayerArray = engine.getLayerArray(olMap);
-            var oldIndexes = [];
-            var olLayerIdsToMove = {};
-            for (i = 0; i < newIdOrder.length; ++i) {
-                var source = this.getSourceById(newIdOrder[i]);
-                source && source.getNativeLayers().map(function(olLayer) {
+            const layersToMove = [];
+            const sourcesToMove = [];
+            const currentLayerArray = engine.getLayerArray(olMap);
+            const oldIndexes = [];
+            const olLayerIdsToMove = new Set();
+            for (let i = 0; i < newIdOrder.length; ++i) {
+                const source = this.getSourceById(newIdOrder[i]);
+                if (!source) {
+                    continue;
+                }
+                sourcesToMove.push(source);
+                source.getNativeLayers().forEach(function(olLayer) {
                     layersToMove.push(olLayer);
                     oldIndexes.push(currentLayerArray.indexOf(olLayer));
-                    var layerUid = engine.getUniqueLayerId(olLayer);
-                    olLayerIdsToMove[layerUid] = true;
+                    const layerUid = engine.getUniqueLayerId(olLayer);
+                    olLayerIdsToMove.add(layerUid);
                 });
             }
             oldIndexes.sort(function(a, b) {
@@ -661,16 +666,16 @@ window.Mapbender.MapModelBase = (function() {
                 return a - b;
             });
 
-            var unmovedLayers = currentLayerArray.filter(function(olLayer) {
-                var layerUid = engine.getUniqueLayerId(olLayer);
-                return !olLayerIdsToMove[layerUid];
+            const unmovedLayers = currentLayerArray.filter(function(olLayer) {
+                const layerUid = engine.getUniqueLayerId(olLayer);
+                return !olLayerIdsToMove.has(layerUid);
             });
 
             // rebuild the layer list, mixing in unmoving layers with reordered layers
-            var newLayers = [];
-            var unmovedIndex = 0;
-            for (i = 0; i < oldIndexes.length; ++i) {
-                var nextIndex = oldIndexes[i];
+            const newLayers = [];
+            let unmovedIndex = 0;
+            for (let i = 0; i < oldIndexes.length; ++i) {
+                const nextIndex = oldIndexes[i];
                 while (nextIndex > newLayers.length) {
                     newLayers.push(unmovedLayers[unmovedIndex]);
                     ++unmovedIndex;
@@ -683,12 +688,14 @@ window.Mapbender.MapModelBase = (function() {
             }
             // set new layer list, let OpenLayers reassign z indexes in list order
             engine.replaceLayers(olMap, newLayers);
-            // Re-sort 'sourceTree' structure (inspected by legend etc for source order) according to actual, applied
-            // layer order.
-            this.sourceTree.sort(function(a, b) {
-                var indexA = newLayers.indexOf(a.getNativeLayer(0));
-                var indexB = newLayers.indexOf(b.getNativeLayer(0));
-                return indexA - indexB;
+            // Reorder only affected source slots, leaving all other sources in place.
+            const sourceSet = new Set(sourcesToMove);
+            let sourceIndex = 0;
+            this.sourceTree.forEach(function(source, index, sourceTree) {
+                if (sourceSet.has(source)) {
+                    sourceTree[index] = sourcesToMove[sourceIndex];
+                    ++sourceIndex;
+                }
             });
             this.mbMap.element.trigger('mbmapsourcesreordered', {
                 mbMap: this.mbMap
