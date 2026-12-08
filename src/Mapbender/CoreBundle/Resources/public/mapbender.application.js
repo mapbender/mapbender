@@ -62,10 +62,11 @@ Mapbender.ElementRegistry = (function($){
      * This promise will reject if the widget constructor throws an error.
      *
      * @param {string} ident id (leading hash optional) or class name (leading '.' required)
+     * @param {boolean} [silent] if true, suppress console.error if no matching element is found
      * @returns {Promise}
      */
-    ElementRegistry.prototype.waitReady = function(ident) {
-        return this.wait_(ident, 'ready');
+    ElementRegistry.prototype.waitReady = function(ident, silent) {
+        return this.wait_(ident, 'ready', silent);
     };
     /**
      * Returns the Promise at bundleKey in the promises bundle matched by given ident.
@@ -73,18 +74,19 @@ Mapbender.ElementRegistry = (function($){
      *
      * @param {string} ident id (leading hash optional) or class name (leading '.' required)
      * @param {string} bundleKey 'created' or 'ready'
+     * @param {boolean} [silent] if true, suppress console.error if no matching element is found
      * @returns {Promise}
      * @private
      */
-    ElementRegistry.prototype.wait_ = function(ident, bundleKey) {
+    ElementRegistry.prototype.wait_ = function(ident, bundleKey, silent) {
         var matches = this.match_(ident);
         if (matches.length > 1) {
-            console.warn("Matched multiple elements, waiting on first", ident, matches);
+            if (!silent) console.warn("Matched multiple elements, waiting on first", ident, matches);
         }
         if (matches.length) {
             return matches[0][bundleKey].promise();
         } else {
-            console.error("No element match for ident", ident);
+            if (!silent) console.error("No element match for ident", ident);
             return this.rejected_.promise();
         }
     };
