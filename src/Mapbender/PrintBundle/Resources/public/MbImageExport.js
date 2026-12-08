@@ -62,20 +62,18 @@
             var extent = this._getExportExtent();
             var srsName = this.map.model.getCurrentProjectionCode();
 
-            var dataOut = [];
-
-            for (var i = 0; i < sources.length; i++) {
-                var source = sources[i];
-                var sourcePrintData = source.getPrintConfigs(extent, scale, srsName);
-                dataOut.push.apply(dataOut, sourcePrintData);
-            }
-            return dataOut;
+            var sourcePrintDataPromises = sources.map(function (source) {
+                return source.getPrintConfigs(extent, scale, srsName);
+            });
+            return Promise.all(sourcePrintDataPromises).then(function (sourcePrintData) {
+                return sourcePrintData.flat();
+            });
         }
 
         async _collectJobData() {
             var mapExtent = this._getExportExtent();
             var imageSize = this.map.model.getCurrentViewportSize();
-            var rasterLayers = this._collectRasterLayerData();
+            var rasterLayers = await this._collectRasterLayerData();
             var geometryLayers = this._collectGeometryLayers();
             return {
                 layers: rasterLayers.concat(geometryLayers),
