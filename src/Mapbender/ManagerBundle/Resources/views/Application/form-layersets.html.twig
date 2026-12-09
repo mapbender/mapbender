@@ -106,26 +106,38 @@
                   &nbsp;{{ instance.source.type | source_label }}</td>
                 <td class="iconColumn">
                   {%- apply spaceless -%}
-                    {%- if _edit_url -%}
-                      <a href="{{ _edit_url }}" class="hover-highlight-effect" title="{{"mb.manager.admin.instance.edit"|trans}} {{instance.title}}"><i class="fas fa-pencil"></i></a>
-                    {%- endif -%}
-                  {% set _has_permissions = mapbender_has_permissions(_is_reusable ? assignment : instance) %}
-                  <span data-url="{{ _security_url }}" data-title="mb.actions.securesourceinstance" class="hover-highlight-effect secureElement {% if _has_permissions %}text-danger{% endif %}" title="{{"mb.manager.admin.instance.security"|trans}} {{instance.title}}"><i class="fas fa-key"></i></span>
-                  <a href="#" class="-fn-toggle-flag {{ assignment.enabled ? '-js-on' : '-js-off' }} -ft-toggle-active hover-highlight-effect"
-                       title="{{"mb.manager.admin.instance.show_hide"|trans}} {{instance.title}}"
-                       data-toggle-flag-icons="fa-eye-slash:fa-eye"
-                       data-token="{{ csrf_token('layerset') }}"
-                       data-url="{{ _toggle_url }}">
-                    <i class="fas {{ assignment.enabled ? 'fa-eye' : 'fa-eye-slash' }}"></i>
-                  </a>
-                  <a href="#"
-                     class="-fn-delete hover-highlight-effect"
-                     title="{{"mb.manager.admin.instance.delete.title"|trans}}"
-                     data-title="{{"mb.manager.admin.instance.delete.confirm"|trans({'instance_title': instance.title | e})}}"
-                     data-token="{{ csrf_token('layerset') }}"
-                     data-url="{{ _delete_url }}">
-                    <i class="far fa-trash-can"></i>
-                  </a>
+                      {% block layerset_assignment_actions %}
+                          {%- if _edit_url -%}
+                              <a href="{{ _edit_url }}" class="hover-highlight-effect"
+                                 title="{{ "mb.manager.admin.instance.edit"|trans }} {{ instance.title }}"><i
+                                      class="fas fa-pencil"></i></a>
+                          {%- endif -%}
+
+                          {% set _has_permissions = mapbender_has_permissions(_is_reusable ? assignment : instance) %}
+                          <span data-url="{{ _security_url }}" data-title="mb.actions.securesourceinstance"
+                                class="hover-highlight-effect secureElement {% if _has_permissions %}text-danger{% endif %}"
+                                title="{{ "mb.manager.admin.instance.security"|trans }} {{ instance.title }}"><i
+                                  class="fas fa-key"></i></span>
+
+                          <a href="#"
+                             class="-fn-toggle-flag {{ assignment.enabled ? '-js-on' : '-js-off' }} -ft-toggle-active hover-highlight-effect"
+                             title="{{ "mb.manager.admin.instance.show_hide"|trans }} {{ instance.title }}"
+                             data-toggle-flag-icons="fa-eye-slash:fa-eye"
+                             data-token="{{ csrf_token('layerset') }}"
+                             data-url="{{ _toggle_url }}">
+                              <i class="fas {{ assignment.enabled ? 'fa-eye' : 'fa-eye-slash' }}"></i>
+                          </a>
+
+                          <a href="#"
+                             class="-fn-delete hover-highlight-effect"
+                             title="{{ "mb.manager.admin.instance.delete.title"|trans }}"
+                             data-title="{{ "mb.manager.admin.instance.delete.confirm"|trans({'instance_title': instance.title | e}) }}"
+                             data-token="{{ csrf_token('layerset') }}"
+                             data-url="{{ _delete_url }}">
+                              <i class="far fa-trash-can"></i>
+                          </a>
+                      {% endblock %}
+
                   {%- endapply -%}
                 </td>
               </tr>
