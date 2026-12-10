@@ -11,7 +11,7 @@ originating element, and the second argument contains the settings, when present
 
 | Event | Payload | When emitted |
 |-------|-------------------|--------------|
-| `mapbender.print.activateSelection` | Preview settings | After the print selection is activated, or in response to `mapbender.print.requestPreviewSettings` while the selection is active. |
+| `mapbender.print.activateSelection` | Preview settings | After the print selection is activated. |
 | `mapbender.print.deactivateSelection` | None | When the print selection is deactivated. This is emitted even if the selection was already inactive. |
 | `mapbender.print.settingsChanged` | Preview settings | When the selection frame is reset (including activation, scale, rotation input, template or projection changes) or when print quality or rotation changes while the selection is active |
 | `mapbender.print.templateSizeChanged` | Preview settings | After the template was changed by the user and the tmeplate size was resolved (either by ajax request or from cache) |
