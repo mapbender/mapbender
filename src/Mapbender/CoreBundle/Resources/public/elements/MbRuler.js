@@ -80,6 +80,7 @@
             this.layer = Mapbender.vectorLayerPool.getElementLayer(this, 0);
             this.createContentContainer();
             this.control = this._createControl();
+            this.control.setActive(false);
 
             $(document).on('mbmapsrschanged', this._mapSrsChanged.bind(this));
 
@@ -120,6 +121,7 @@
                     this.mapModel.olMap.removeInteraction(this.control);
                     this.control = this._createControl();
                     this.mapModel.olMap.addInteraction(this.control);
+                    this._notifySettingsChanged();
                 });
             return $("<label />").append(radioLine).append(Mapbender.trans("mb.core.ruler.tag." + type));
         }
@@ -149,11 +151,17 @@
             this._toggleControl(true);
             this._reset();
             this.$element.append(this.container);
+            this._notifySettingsChanged();
+        }
+
+        isActive() {
+            return this.control && this.control.getActive();
         }
 
         deactivate() {
             this.container.detach();
             this._toggleControl(false);
+            this.$element.trigger('mapbender.ruler.deactivate');
         }
 
         getPopupOptions() {
@@ -179,6 +187,13 @@
         closeByButton() {
             super.closeByButton();
             this.deactivate();
+        }
+
+        _notifySettingsChanged() {
+            this.$element.trigger(
+                'mapbender.ruler.activate',
+                this.options,
+            );
         }
 
         _mapSrsChanged(event, srs) {
