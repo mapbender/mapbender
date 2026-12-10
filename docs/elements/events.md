@@ -97,4 +97,24 @@ subsequent selection activations; subscribe to `mapbender.print.settingsChanged`
 `mapbender.print.templateSizeChanged` and `mapbender.print.deactivateSelection`
 as needed to keep a preview synchronized.
 
+## Coordinates utility events
+
+`Mapbender.Element.MbCoordinatesUtility` emits lifecycle events on the coordinates
+utility element. They bubble to `document`.
+
+### Events emitted by the coordinates utility
+
+| Event | Payload | When emitted |
+|-------|---------|--------------|
+| `mapbender.coordinatesutility.activate` | None | After map-click coordinate selection is activated. |
+| `mapbender.coordinatesutility.deactivate` | None | After map-click coordinate selection is deactivated. |
+
+### Events received by the coordinates utility
+
+The coordinates utility listens on `document` for this event:
+
+| Event | Payload | Behavior |
+|-------|---------|----------|
+| `mapbender.coordinatesutility.onmapclick` | `{x: number, y: number, srs: string}` | Handles the supplied coordinate like a map click. The coordinate is transformed from `srs` to the current map SRS when necessary. |
+
 [Back to element communication](./elements.md#element-to-element-communication)
