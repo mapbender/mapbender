@@ -383,6 +383,15 @@
          * @returns {{children: Array, options: Object, id: (string|null), title, type: string}}
          */
         toJSON(mode) {
+            if (mode === '3d') {
+                return {
+                    id: this.id,
+                    type: this.type,
+                    name: this.options?.title,
+                    baseSource: this.isBaseSource,
+                    opacity: this.options?.opacity,
+                };
+            }
             return {
                 id: this.id,
                 title: this.title,

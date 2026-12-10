@@ -161,16 +161,11 @@ class VectorTilesSource extends Mapbender.Source {
     }
 
     toJSON(mode) {
-        if (mode !== '3d') {
-            return super.toJSON(mode);
+        const json = super.toJSON(mode);
+        if (mode === '3d') {
+            json.url = this.options.jsonUrl;
         }
-        return {
-            id: this.id,
-            type: 'vector_tiles',
-            name: this.options.title,
-            url: this.options.jsonUrl,
-            opacity: this.options.opacity,
-        };
+        return json;
     }
 }
 
