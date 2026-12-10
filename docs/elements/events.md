@@ -1,5 +1,36 @@
 # Element events
 
+## FeatureInfo events
+
+`Mapbender.Element.MbFeatureInfo` emits the following events on `document`:
+
+| Event | Payload | When emitted |
+|-------|---------|--------------|
+| `mapbender.featureinfo.activate` | `{callback: function(x, y)}` | After FeatureInfo is activated. The callback requests FeatureInfo at map coordinates `x` and `y`. |
+| `mapbender.featureinfo.deactivate` | None | After FeatureInfo is deactivated and its results have been cleared. |
+| `mapbender.featureinfo.dismiss` | None | When the FeatureInfo popup is closed. This event is only emitted in popup mode and does not deactivate FeatureInfo. |
+
+## Ruler events
+
+`Mapbender.Element.MbRuler` emits lifecycle events on the ruler element. They
+bubble to `document`, where `event.target` identifies the originating ruler.
+
+### Events emitted by the ruler
+
+| Event | Payload | When emitted |
+|-------|---------|--------------|
+| `mapbender.ruler.activate` | Ruler options | After the ruler is activated or its settings are announced. The options include the measurement type and configured drawing styles. |
+| `mapbender.ruler.deactivate` | None | When the ruler is deactivated. |
+
+### Events received by the ruler
+
+The ruler listens on `document` for these events while it is active:
+
+| Event | Payload | Behavior |
+|-------|---------|----------|
+| `mapbender.ruler.reset` | None | Clears the current measurement, segment list and external text. |
+| `mapbender.ruler.updateExternalText` | HTML string | Replaces the ruler's external text content. |
+
 ## Print events
 
 `Mapbender.Element.MbPrint` uses the following jQuery events to communicate print
