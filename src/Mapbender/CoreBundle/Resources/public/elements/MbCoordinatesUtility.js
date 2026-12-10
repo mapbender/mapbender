@@ -155,6 +155,14 @@
             this.mbMap.element.on('mbmapclick', function (event, data) {
                 self._mapClick(event, data);
             });
+            $(document).on('mapbender.coordinatesutility.onmapclick', function (event, data) {
+                const mapSrs = self.mbMap.getModel().getCurrentProjectionCode();
+                let coordinate = {x: data.x, y: data.y};
+                if (data.srs !== mapSrs) {
+                    coordinate = self._transformCoordinate(data.x, data.y, mapSrs, data.srs);
+                }
+                self._mapClick(event, {coordinate: [coordinate.x, coordinate.y]});
+            });
         }
 
         activate() {
@@ -162,6 +170,11 @@
             Mapbender.vectorLayerPool.showElementLayers(this);
             $('.coordinate-search', this.$element).addClass('active');
             this.mapClickActive = true;
+            this.$element.trigger('mapbender.coordinatesutility.activate');
+        }
+
+        isActive() {
+            return this.mapClickActive;
         }
 
         deactivate() {
@@ -169,6 +182,7 @@
             Mapbender.vectorLayerPool.hideElementLayers(this);
             $('.coordinate-search', this.$element).removeClass('active');
             this.mapClickActive = false;
+            this.$element.trigger('mapbender.coordinatesutility.deactivate');
         }
 
         getPopupOptions() {
