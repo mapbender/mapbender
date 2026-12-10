@@ -80,6 +80,7 @@
             this.layer = Mapbender.vectorLayerPool.getElementLayer(this, 0);
             this.createContentContainer();
             this.control = this._createControl();
+            this.control.setActive(false);
 
             $(document).on('mbmapsrschanged', this._mapSrsChanged.bind(this));
 
@@ -90,6 +91,7 @@
             this.container = $('<div/>');
             this.total = $('<div/>').addClass('total-value').css({'font-weight': 'bold'});
             this.segments = $('<ul/>');
+            this.externalText = document.createElement("div");
             this.segments.append();
             if (this.options.type === 'both') {
                 const $buttonContainer = $(document.createElement("div")).attr("class", "mb-ruler__radiobuttons");
@@ -104,6 +106,7 @@
             }
             this.container.append(this.total);
             this.container.append(this.segments);
+            this.container.append(this.externalText);
         }
 
         createRadioButton(type, checked) {
@@ -120,6 +123,7 @@
                     this.mapModel.olMap.removeInteraction(this.control);
                     this.control = this._createControl();
                     this.mapModel.olMap.addInteraction(this.control);
+                    this._notifySettingsChanged();
                 });
             return $("<label />").append(radioLine).append(Mapbender.trans("mb.core.ruler.tag." + type));
         }
@@ -149,11 +153,31 @@
             this._toggleControl(true);
             this._reset();
             this.$element.append(this.container);
+            this._notifySettingsChanged();
+
+            this.onResetRulerProxy = this._reset.bind(this);
+            $(document).on('mapbender.ruler.reset', this.onResetRulerProxy);
+            this.updateExternalTextProxy = (event, html) => this.externalText.innerHTML = html;
+            $(document).on('mapbender.ruler.updateExternalText', this.updateExternalTextProxy);
+        }
+
+        isActive() {
+            return this.control && this.control.getActive();
         }
 
         deactivate() {
             this.container.detach();
             this._toggleControl(false);
+            this.$element.trigger('mapbender.ruler.deactivate');
+
+            if (this.onResetRulerProxy) {
+                this.$element.off('mapbender.ruler.reset', this.onResetRulerProxy);
+                this.onResetRulerProxy = null;
+            }
+            if (this.updateExternalTextProxy) {
+                this.$element.off('mapbender.ruler.updateExternalText', this.updateExternalTextProxy);
+                this.updateExternalTextProxy = null;
+            }
         }
 
         getPopupOptions() {
@@ -181,6 +205,13 @@
             this.deactivate();
         }
 
+        _notifySettingsChanged() {
+            this.$element.trigger(
+                'mapbender.ruler.activate',
+                this.options,
+            );
+        }
+
         _mapSrsChanged(event, srs) {
             if (this.control) {
                 this._reset();
@@ -190,6 +221,7 @@
         _reset() {
             $('>li', this.segments).remove();
             this.total.text('');
+            this.externalText.innerText = '';
         }
 
         _handleModify(event) {

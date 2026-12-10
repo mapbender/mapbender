@@ -76,7 +76,7 @@
                 active: true
             });
 
-            $(document).trigger('mapbender.activate-feature-info', {callback: (x, y) => this._triggerFeatureInfo(x, y)});
+            $(document).trigger('mapbender.featureinfo.activate', {callback: (x, y) => this._triggerFeatureInfo(x, y)});
         }
 
         deactivate() {
@@ -97,7 +97,7 @@
                 active: false
             });
 
-            $(document).trigger('mapbender.deactivate-feature-info');
+            $(document).trigger('mapbender.featureinfo.deactivate');
         }
 
         _triggerFeatureInfo(x, y) {
@@ -189,6 +189,9 @@
             if (!this.isPopup) return; // sidepane mode
 
             super.activateByButton();
+            this.popup.$element
+                .off('close.mbFeatureInfoDismiss')
+                .on('close.mbFeatureInfoDismiss', () => $(document).trigger('mapbender.featureinfo.dismiss'));
             if (this.highlightLayer) {
                 this.popup.$element
                     .off('close.mbFeatureInfoHighlight')

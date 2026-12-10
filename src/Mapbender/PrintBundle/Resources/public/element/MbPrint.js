@@ -83,16 +83,6 @@
                 self._onSrsChanged();
             });
             $(document).on('mapbender.print.settingsChanged', this._onPrintSettingsChanged.bind(this));
-            $(document).on('mapbender.print.requestPreviewSettings', this._onPrintPreviewSettingsRequested.bind(this));
-        }
-
-        _onPrintPreviewSettingsRequested() {
-            if (this.selectionActive) {
-                this.$element.trigger(
-                    'mapbender.print.activateSelection',
-                    this._getPrintPreviewSettings()
-                );
-            }
         }
 
         _onPrintSettingsChanged(event, settings) {
@@ -165,7 +155,7 @@
                 $('input[type="submit"]', this.$form).removeClass('hidden');
                 this.$element.trigger(
                     'mapbender.print.activateSelection',
-                    this._getPrintPreviewSettings()
+                    this.getPrintPreviewSettings()
                 );
             });
         }
@@ -347,7 +337,7 @@
             return Mapbender.vectorLayerPool.getElementLayer(this, 0).getNativeLayer();
         }
 
-        _getPrintPreviewSettings() {
+        getPrintPreviewSettings() {
             return {
                 template: $('select[name="template"]', this.$form).val(),
                 width: this.width,
@@ -361,7 +351,7 @@
         _notifySettingsChanged() {
             this.$element.trigger(
                 'mapbender.print.settingsChanged',
-                this._getPrintPreviewSettings()
+                this.getPrintPreviewSettings()
             );
         }
 
@@ -660,7 +650,7 @@
                         };
                         this.$element.trigger(
                             'mapbender.print.templateSizeChanged',
-                            this._getPrintPreviewSettings()
+                            this.getPrintPreviewSettings()
                         );
                     },
                     error: (e) => {
