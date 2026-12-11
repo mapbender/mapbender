@@ -78,6 +78,7 @@ class ApplicationSwitcher extends AbstractElementService implements ConfigMigrat
         $view = new TemplateView('@MapbenderCore/Element/application_switcher.html.twig');
         $view->attributes['class'] = 'mb-element-applicationswitcher';
         $view->attributes['data-title'] = $element->getTitle();
+        $view->attributes['title'] = $element->getTitle();
         $view->variables['config'] = $this->getClientConfiguration($element);
         $view->variables['region'] = $element->getRegion();
         return $view;
