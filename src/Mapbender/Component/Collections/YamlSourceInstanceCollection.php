@@ -32,6 +32,7 @@ class YamlSourceInstanceCollection extends AbstractLazyCollection
             $instance->setLayerset($this->layerset);
             $instance->setWeight($weight++);
             $instance->setYamlRoles(array_key_exists('roles', $instanceDefinition) ? $instanceDefinition['roles'] : []);
+            $instance->setYamlConfiguration($instanceDefinition);
             $this->collection->add($instance);
         }
     }
