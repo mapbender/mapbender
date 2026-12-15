@@ -56,6 +56,7 @@
             if ("isDynamicSource" in definition) this.isDynamicSource = definition.isDynamicSource;
 
             this.isBaseSource = definition.isBaseSource;
+            this.enabledIn3d = definition.enabledIn3d ?? false;
 
             /**
              * a unique identifier for the type of source, e.g. 'wms' or 'geojson'
@@ -423,12 +424,12 @@
 
         /**
          * Returns whether this source supports the given mode. In core mapbender, this is always 'ol'.
-         * Using the mapbender 3D extension, this can be '3d' as well.
+         * Using the mapbender 3D extension, '3d' follows the source's enabledIn3d setting.
          * @param {string} mode
          * @return {boolean}
          */
         supportsMode(mode) {
-            return mode === 'ol';
+            return mode === 'ol' || (mode === '3d' && this.enabledIn3d);
         }
     }
 

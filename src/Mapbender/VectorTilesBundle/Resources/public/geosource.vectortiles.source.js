@@ -156,10 +156,6 @@ class VectorTilesSource extends Mapbender.Source {
         // do nothing, there are no sublayers for vector tile sources
     }
 
-    supportsMode(mode) {
-        return true;
-    }
-
     toJSON(mode) {
         const json = super.toJSON(mode);
         if (mode === '3d') {

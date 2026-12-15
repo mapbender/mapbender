@@ -7,6 +7,7 @@ use FOM\UserBundle\Security\Permission\PermissionManager;
 use FOM\UserBundle\Security\Permission\ResourceDomainSourceInstance;
 use Mapbender\Component\Event\ApplicationConfigEvent;
 use Mapbender\Component\Event\ApplicationEvent;
+use Mapbender\Component\Event\SourceInstanceConfigEvent;
 use Mapbender\CoreBundle\Component\ElementBase\ValidatableConfigurationInterface;
 use Mapbender\CoreBundle\Component\ElementBase\ValidationFailedException;
 use Mapbender\CoreBundle\Component\Exception\ElementErrorException;
@@ -128,7 +129,9 @@ class ConfigService
             }
             $idPrefix = $assignment instanceof ReusableSourceInstanceAssignment ? $assignment->getId().'_' : null;
             $configuration = $configGenerator->getConfiguration($layerset->getApplication(), $assignment->getInstance(), $idPrefix);
-            $configs[] = $configuration;
+            $event = new SourceInstanceConfigEvent($layerset->getApplication(), $assignment, $configuration);
+            $this->eventDispatcher->dispatch($event, SourceInstanceConfigEvent::EVTNAME_AFTER_CONFIG);
+            $configs[] = $event->getConfiguration();
         }
         return $configs;
     }

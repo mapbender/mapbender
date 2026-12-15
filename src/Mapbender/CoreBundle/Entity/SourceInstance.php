@@ -40,6 +40,9 @@ abstract class SourceInstance extends SourceInstanceAssignment implements YamlDe
     /** @var string[]|null */
     protected ?array $yamlRoles = null;
 
+    /** Original YAML source definition, not persisted; available to configuration extensions. */
+    protected array $yamlConfiguration = [];
+
     final public function getInstance()
     {
         return $this;
@@ -146,6 +149,16 @@ abstract class SourceInstance extends SourceInstanceAssignment implements YamlDe
     public function setYamlRoles(?array $yamlRoles): void
     {
         $this->yamlRoles = $yamlRoles;
+    }
+
+    public function getYamlConfiguration(): array
+    {
+        return $this->yamlConfiguration;
+    }
+
+    public function setYamlConfiguration(array $configuration): void
+    {
+        $this->yamlConfiguration = $configuration;
     }
 
     /**

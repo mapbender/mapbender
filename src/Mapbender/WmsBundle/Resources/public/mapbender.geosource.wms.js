@@ -208,11 +208,6 @@ window.Mapbender = Mapbender || {};
             return s;
         }
 
-        supportsMode(mode) {
-            // TODO: make this configurable in the backend
-            return true;
-        }
-
         updateEngine() {
             var layers = [], styles = [];
             Mapbender.Util.SourceTree.iterateSourceLeaves(this, false, function (layer) {
