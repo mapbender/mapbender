@@ -3,5 +3,8 @@
     {%- if form.configuration.anchor is defined -%}
     {{- form_row(form.configuration.anchor) -}}
     {%- endif -%}
+    {%- if form.configuration.foregroundIn3d is defined -%}
+    {{- form_row(form.configuration.foregroundIn3d) -}}
+    {%- endif -%}
     {{ form_rest(form.configuration) }}
 </div>

@@ -5,6 +5,7 @@ namespace Mapbender\ManagerBundle\Component;
 
 
 use Mapbender\Component\Element\AbstractElementService;
+use Mapbender\Component\Event\ElementConfigurationFormEvent;
 use Mapbender\CoreBundle\Component\ElementBase\FloatableElement;
 use Mapbender\CoreBundle\Element\Type\IconClassType;
 use Mapbender\CoreBundle\Entity\Element;
@@ -17,6 +18,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormRegistryInterface;
 use Symfony\Component\Form\FormTypeInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Service for element configuration and permission forms.
@@ -34,10 +36,12 @@ class ElementFormFactory
      * @param FormRegistryInterface $formRegistry
      * @param bool $strict
      */
-    public function __construct(protected ElementFilter         $elementFilter,
-                                protected FormFactoryInterface  $formFactory,
-                                protected FormRegistryInterface $formRegistry,
-                                                                $strict = false)
+    public function __construct(protected ElementFilter             $elementFilter,
+                                protected FormFactoryInterface      $formFactory,
+                                protected FormRegistryInterface     $formRegistry,
+                                protected ?EventDispatcherInterface $eventDispatcher = null,
+                                                                    $strict = false,
+    )
     {
         $this->setStrict($strict);
     }
@@ -98,6 +102,11 @@ class ElementFormFactory
         $formType->add('configuration', $configurationType, $options);
 
         $this->addRegionDependantConfiguration($handlingClass, $element->getRegion(), $formType);
+
+        $this->eventDispatcher?->dispatch(
+            new ElementConfigurationFormEvent($element, $formType),
+            ElementConfigurationFormEvent::EVTNAME_AFTER_BUILD,
+        );
 
         return [
             'form' => $formType->getForm(),

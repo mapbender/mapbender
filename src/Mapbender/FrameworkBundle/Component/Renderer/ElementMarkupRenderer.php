@@ -12,8 +12,10 @@ use Mapbender\Component\Element\LegacyView;
 use Mapbender\Component\Element\StaticView;
 use Mapbender\Component\Element\TemplateView;
 use Mapbender\Component\Enumeration\ScreenTypes;
+use Mapbender\Component\Event\FloatingElementMarkupEvent;
 use Mapbender\CoreBundle\Component\ElementInventoryService;
 use Mapbender\CoreBundle\Entity\Element;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Mapbender\FrameworkBundle\Component\IconIndex;
 
@@ -29,7 +31,7 @@ class ElementMarkupRenderer
      * @param bool $allowResponsiveElements
      * @param bool $debug
      */
-    public function __construct(protected Environment $templatingEngine, protected TranslatorInterface $translator, protected ElementInventoryService $inventory, protected $allowResponsiveElements, protected $debug, protected IconIndex $iconIndex)
+    public function __construct(protected Environment $templatingEngine, protected TranslatorInterface $translator, protected ElementInventoryService $inventory, protected $allowResponsiveElements, protected $debug, protected IconIndex $iconIndex, protected EventDispatcherInterface $eventDispatcher)
     {
     }
 
@@ -76,9 +78,11 @@ class ElementMarkupRenderer
                 throw new \InvalidArgumentException("Unsupported type " . ($element && \is_object($element)) ? $element::class : gettype($element));
             }
             $content = $this->renderContent($element, 'div', []);
-            $markup .= $this->wrapTag($content, 'div', [
+            $event = new FloatingElementMarkupEvent($element, [
                 'class' => rtrim('element-wrapper ' . $this->getElementVisibilityClass($element)),
             ]);
+            $this->eventDispatcher->dispatch($event, FloatingElementMarkupEvent::EVTNAME_BEFORE_RENDER);
+            $markup .= $this->wrapTag($content, 'div', $event->getAttributes());
         }
         return $markup;
     }
