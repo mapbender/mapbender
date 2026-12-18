@@ -1,3 +1,7 @@
+## v4.2.9
+Security:
+* Update third-party dependencies (e.g. Symfony)
+
 ## v4.2.8
 Bugfixes:
 * [Print/ImageExport] Respect zIndex when exporting geojson features ([#PR1953](https://github.com/mapbender/mapbender/pull/1953))
