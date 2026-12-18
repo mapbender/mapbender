@@ -327,9 +327,27 @@
             const $documentNode = $('.js-content.active', this.$element);
             const url = $documentNode.attr('data-url');
             if (!url) return this._printNonLinkContent();
-            const proxifiedUrl = Mapbender.configuration.application.urls.proxy + '?' + new URLSearchParams({url: url});
-            const w = window.open(proxifiedUrl);
-            w.print();
+
+            // Add proxy to absolute URLs to avoid cross-origin issues when printing
+            let isAbsoluteUrl = false;
+            try {
+                const parsedUrl = new URL(url);
+                isAbsoluteUrl = !!parsedUrl.protocol && !!parsedUrl.host;
+            } catch (e) {
+            }
+            const finalUrl = isAbsoluteUrl
+                ? Mapbender.configuration.application.urls.proxy + '?' + new URLSearchParams({url: url})
+                : url;
+
+            const w = window.open(finalUrl);
+            if (!w) {
+                console.error('Unable to open print preview window.');
+                return;
+            }
+            w.addEventListener('load', () => {
+                w.focus();
+                w.print();
+            }, {once: true});
         }
 
         _printNonLinkContent() {
