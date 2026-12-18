@@ -1,4 +1,7 @@
-## next bugfix release
+## v5.0.3
+Security:
+* Update third-party dependencies (e.g. Symfony)
+
 Bugfixes:
 * Fix potential recursion error when adding a custom data source ([#PR1957](https://github.com/mapbender/mapbender/pull/1957))
 
