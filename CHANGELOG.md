@@ -1,10 +1,13 @@
-## v5.0.3
+## v5.0.4
 Security:
 * Update third-party dependencies (e.g. Symfony)
 
 Bugfixes:
 * [FeatureInfo] Fix printing for proxied services ([#PR1962](https://github.com/mapbender/mapbender/pull/1962))
 * Fix potential recursion error when adding a custom data source ([#PR1957](https://github.com/mapbender/mapbender/pull/1957))
+
+## _v5.0.3_
+_Version skipped due to error in release process_
 
 ## v5.0.2
 Bugfixes:
