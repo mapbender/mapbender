@@ -35,6 +35,15 @@ window.Mapbender.OgcApiFeature.TooltipManager = class {
         }
     }
 
+    removeVectorLayer(nativeLayer) {
+        if (!this.layers.some((dict) => dict.native === nativeLayer)) {
+            return;
+        }
+        this.layers = this.layers.filter((dict) => dict.native !== nativeLayer);
+        this._hideTooltip(true);
+        Mapbender.Model?.olMap?.getTargetElement().classList.remove('tooltip-active');
+    }
+
     initialize() {
         const olMap = Mapbender.Model.olMap;
         this.element = document.createElement('div');
@@ -80,7 +89,7 @@ window.Mapbender.OgcApiFeature.TooltipManager = class {
         let hoverFeatures = [];
 
         for (const layerDict of this.layers) {
-            if (!layerDict.native.getVisible()) continue;
+            if (!layerDict.native.getVisible() || !layerDict.native.getOpacity()) continue;
 
             const features = olMap.getFeaturesAtPixel(pixel, {
                 layerFilter: (l) => l === layerDict.native,
@@ -129,7 +138,7 @@ window.Mapbender.OgcApiFeature.TooltipManager = class {
     }
 
     _hideTooltip(clearHoverLayer) {
-        if (clearHoverLayer) {
+        if (clearHoverLayer && this.hoverLayer) {
             this.hoverLayer.getSource().clear();
         }
         if (this.element) {

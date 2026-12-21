@@ -92,7 +92,7 @@ window.Mapbender.OgcApiFeature.StyleHelper = class {
         };
     }
 
-    static applyMapboxStyle(vectorLayer, mbStyle, collectionId) {
+    static applyMapboxStyle(vectorLayer, mbStyle, collectionId, spriteData, spriteImageUrl) {
         // Find the source name that uses our collectionId as source-layer
         let sourceName = null;
         for (const layer of (mbStyle.layers || [])) {
@@ -115,7 +115,14 @@ window.Mapbender.OgcApiFeature.StyleHelper = class {
         }
         vectorLayer.set('_collectionId', collectionId);
         try {
-            ol.mapboxStyle.stylefunction(vectorLayer, mbStyle, sourceName);
+            ol.mapboxStyle.stylefunction(
+                vectorLayer,
+                mbStyle,
+                sourceName,
+                undefined,
+                spriteData,
+                spriteImageUrl
+            );
         } catch (e) {
             console.error('[OgcApiStyle] ol.mapboxStyle.stylefunction failed for "' + collectionId + '":', e);
         }
